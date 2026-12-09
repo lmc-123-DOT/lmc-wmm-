@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f3ec">
+    <title>文脉赓续 · 薪火相传</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --paper: #f7f3ec;
+            --surface: #fffdf9;
+            --ink: #292720;
+            --muted: #716e64;
+            --red: #a54132;
+            --red-dark: #78352c;
+            --gold: #c49654;
+            --line: #e9e1d4;
+            --shadow: 0 18px 48px rgba(58, 44, 30, .08);
+            font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+        }
+
+        * { box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; scroll-padding-top: 28px; }
+
+        body {
+            margin: 0;
+            color: var(--ink);
+            background:
+                radial-gradient(ellipse at 90% 0%, rgba(196, 150, 84, .12), transparent 32rem),
+                var(--paper);
+            line-height: 1.85;
+        }
+
+        a { color: inherit; }
+
+        .page-shell {
+            width: min(1120px, calc(100% - 40px));
+            margin: 0 auto;
+        }
+
+        .hero {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            padding: clamp(34px, 7vw, 82px) clamp(24px, 7vw, 76px);
+            margin: 38px auto 26px;
+            border: 1px solid rgba(164, 65, 50, .12);
+            border-radius: 28px;
+            background: linear-gradient(120deg, #fffdf9 10%, #f8eee2 100%);
+            box-shadow: var(--shadow);
+        }
+
+        .hero::before,
+        .hero::after {
+            position: absolute;
+            z-index: -1;
+            content: "";
+            border: 1px solid rgba(164, 65, 50, .1);
+            border-radius: 50%;
+        }
+
+        .hero::before {
+            width: 330px;
+            height: 330px;
+            right: -95px;
+            top: -135px;
+            box-shadow: 0 0 0 22px rgba(164, 65, 50, .025), 0 0 0 48px rgba(164, 65, 50, .02);
+        }
+
+        .hero::after {
+            width: 88px;
+            height: 88px;
+            right: 76px;
+            bottom: 32px;
+            border-color: rgba(196, 150, 84, .35);
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0 0 16px;
+            color: var(--red);
+            font-size: .82rem;
+            font-weight: 700;
+            letter-spacing: .18em;
+        }
+
+        .eyebrow::before {
+            width: 28px;
+            height: 1px;
+            background: var(--gold);
+            content: "";
+        }
+
+        h1 {
+            max-width: 800px;
+            margin: 0;
+            color: #352b25;
+            font-family: "Noto Serif CJK SC", "Songti SC", "SimSun", serif;
+            font-size: clamp(2rem, 5.5vw, 3.65rem);
+            font-weight: 700;
+            letter-spacing: .04em;
+            line-height: 1.35;
+        }
+
+        .hero-lead {
+            max-width: 700px;
+            margin: 18px 0 0;
+            color: var(--red-dark);
+            font-family: "Noto Serif CJK SC", "Songti SC", "SimSun", serif;
+            font-size: clamp(1rem, 2vw, 1.2rem);
+            letter-spacing: .06em;
+        }
+
+        .hero-intro {
+            max-width: 820px;
+            margin: 28px 0 0;
+            color: var(--muted);
+            font-size: .98rem;
+        }
+
+        .quick-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .quick-nav a {
+            padding: 7px 15px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: rgba(255, 253, 249, .82);
+            color: #62584b;
+            font-size: .88rem;
+            text-decoration: none;
+            transition: .2s ease;
+        }
+
+        .quick-nav a:hover,
+        .quick-nav a:focus-visible {
+            border-color: var(--red);
+            background: var(--red);
+            color: #fff;
+            outline: none;
+        }
+
+        .feature-media {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(250px, .72fr);
+            gap: 18px;
+            margin: 26px 0 58px;
+        }
+
+        .media-card {
+            min-width: 0;
+            padding: 14px;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            background: var(--surface);
+            box-shadow: 0 10px 30px rgba(58, 44, 30, .045);
+        }
+
+        .media-label {
+            margin: 0 0 10px;
+            color: var(--muted);
+            font-size: .8rem;
+            font-weight: 700;
+            letter-spacing: .12em;
+        }
+
+        video {
+            display: block;
+            width: 100%;
+            max-height: 320px;
+            border-radius: 12px;
+            background: #27241f;
+            object-fit: cover;
+        }
+
+        .media-fallback {
+            display: none;
+            min-height: 180px;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            border: 1px dashed #d8c8b2;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #f8f0e5, #efe2d0);
+            color: #806d57;
+            text-align: center;
+        }
+
+        .story {
+            display: grid;
+            gap: 18px;
+        }
+
+        .story-card {
+            display: grid;
+            grid-template-columns: minmax(0, 1.25fr) minmax(260px, .75fr);
+            gap: clamp(20px, 4vw, 48px);
+            align-items: center;
+            padding: clamp(22px, 4vw, 42px);
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            background: var(--surface);
+            box-shadow: 0 8px 28px rgba(58, 44, 30, .04);
+            scroll-margin-top: 24px;
+        }
+
+        .story-card:nth-child(even) .story-copy { order: 2; }
+        .story-card:nth-child(even) .story-visual { order: 1; }
+
+        .section-number {
+            display: inline-block;
+            margin-bottom: 7px;
+            color: var(--gold);
+            font-family: Georgia, serif;
+            font-size: .9rem;
+            letter-spacing: .16em;
+        }
+
+        h2 {
+            margin: 0 0 14px;
+            color: #3c3029;
+            font-family: "Noto Serif CJK SC", "Songti SC", "SimSun", serif;
+            font-size: clamp(1.35rem, 2.6vw, 1.8rem);
+            line-height: 1.5;
+        }
+
+        .story-copy p {
+            margin: 0;
+            color: #625f57;
+            font-size: .96rem;
+            text-align: justify;
+        }
+
+        .story-visual {
+            position: relative;
+            min-height: 230px;
+            overflow: hidden;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #efe2d0, #f7f1e8);
+        }
+
+        .story-visual img {
+            display: block;
+            width: 100%;
+            min-height: 230px;
+            max-height: 310px;
+            object-fit: cover;
+        }
+
+        .image-fallback {
+            display: none;
+            min-height: 230px;
+            align-items: center;
+            justify-content: center;
+            padding: 28px;
+            color: #806d57;
+            font-family: "Noto Serif CJK SC", "Songti SC", "SimSun", serif;
+            font-size: 1.05rem;
+            text-align: center;
+        }
+
+        .image-fallback::before {
+            display: block;
+            width: 36px;
+            height: 1px;
+            margin: 0 auto 14px;
+            background: var(--gold);
+            content: "";
+        }
+
+        .reference {
+            margin: 44px 0 0;
+            padding: clamp(24px, 5vw, 44px);
+            border-radius: 22px;
+            background: #332d27;
+            color: #f8f1e7;
+        }
+
+        .reference h2 { color: #fff8ed; }
+
+        .reference-intro {
+            margin: -4px 0 20px;
+            color: #cfc2b1;
+        }
+
+        .table-wrap { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 13px 16px;
+            border-bottom: 1px solid rgba(255, 248, 237, .14);
+        }
+
+        th {
+            color: #e4bd82;
+            font-size: .88rem;
+            font-weight: 600;
+        }
+
+        td { color: #f1e8db; }
+        tbody tr:last-child td { border-bottom: 0; }
+        tbody tr:hover { background: rgba(255, 255, 255, .045); }
+
+        .contact {
+            display: grid;
+            grid-template-columns: minmax(0, 1.3fr) minmax(220px, .7fr);
+            gap: 28px;
+            align-items: center;
+            margin: 20px 0 50px;
+            padding: clamp(22px, 4vw, 38px);
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            background: var(--surface);
+        }
+
+        .contact h2 { margin-bottom: 8px; }
+
+        textarea {
+            display: block;
+            width: 100%;
+            min-height: 120px;
+            resize: vertical;
+            padding: 14px 16px;
+            border: 1px solid #ded5c8;
+            border-radius: 12px;
+            background: #fffefa;
+            color: var(--ink);
+            font: inherit;
+        }
+
+        textarea:focus {
+            border-color: var(--red);
+            outline: 3px solid rgba(165, 65, 50, .12);
+        }
+
+        .contact-link {
+            display: inline-flex;
+            margin: 8px 0;
+            padding: 10px 17px;
+            border-radius: 999px;
+            background: var(--red);
+            color: white;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .contact-link:hover { background: var(--red-dark); }
+
+        .contact-note {
+            margin: 4px 0 0;
+            color: var(--muted);
+            font-size: .84rem;
+        }
+
+        footer {
+            padding: 0 0 30px;
+            color: #8d867a;
+            font-size: .82rem;
+            text-align: center;
+        }
+
+        @media (max-width: 720px) {
+            .page-shell { width: min(100% - 24px, 560px); }
+            .hero { margin-top: 12px; border-radius: 20px; }
+            .feature-media, .story-card, .contact { grid-template-columns: 1fr; }
+            .story-card:nth-child(even) .story-copy,
+            .story-card:nth-child(even) .story-visual { order: initial; }
+            .feature-media { margin-bottom: 32px; }
+            .story-card { gap: 20px; }
+            .contact { gap: 20px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after { transition-duration: .01ms !important; }
+        }
+    </style>
+</head>
+<body>
+    <main class="page-shell">
+        <header class="hero">
+            <p class="eyebrow">CULTURE · HERITAGE · FUTURE</p>
+            <h1>文脉赓续，薪火相传</h1>
+            <p class="hero-lead">镌刻生生不息的文化底色</p>
+            <p class="hero-intro">文脉千年赓续，非遗焕彩新生；以烟火润人心，守文化根脉，赴时代新程。文化是一座城市、一方水土的灵魂与根基，是跨越岁月、联结古今的精神纽带。从千年古韵的沉淀滋养，到新时代新风尚的蓬勃生长，优秀文化始终承载着人文底蕴、民族情怀与时代力量，浸润着大众生活、滋养着一方水土。它不是尘封的古籍、遥远的过往，而是鲜活于街巷烟火、民俗百态、日常点滴的精神财富。</p>
+            <nav class="quick-nav" aria-label="文章导航">
+                <a href="#qian-nian">千年沉淀</a>
+                <a href="#fei-yi">非遗焕彩</a>
+                <a href="#yan-huo">烟火浸润</a>
+                <a href="#shi-dai">时代新生</a>
+                <a href="#xin-huo">薪火赓续</a>
+                <a href="#comments">留言交流</a>
+            </nav>
+        </header>
+
+        <section class="feature-media" aria-label="文化主题视频">
+            <div class="media-card">
+                <p class="media-label">文化影像 · CULTURE IN MOTION</p>
+                <video src="文化宣传文章及配图方案.mp4" controls preload="metadata" poster="文化宣传文章及配图方案 综合图.png" aria-label="文化宣传主题视频">
+                    您的浏览器不支持视频播放。
+                </video>
+                <div class="media-fallback" id="video-fallback">文化主题视频暂不可用。<br>如需播放，请将原视频文件放在本网页旁边。</div>
+            </div>
+            <div class="media-card">
+                <p class="media-label">文化传承 · 让古韵走进今天</p>
+                <div class="media-fallback" style="display:flex; min-height: 100%; text-align:left;">
+                    <div><strong style="display:block; margin-bottom:8px; color:#78352c;">守文化根脉，赴时代新程</strong>传承优秀文化、弘扬人文精神，是守护历史根脉、塑造地域气质、赋能时代发展的核心底色，也是每一代人肩负的使命与担当。</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="story" aria-label="文化传承文章">
+            <article class="story-card" id="qian-nian">
+                <div class="story-copy">
+                    <span class="section-number">01 / ROOTS</span>
+                    <h2>千年沉淀：岁月淬炼的人文根脉</h2>
+                    <p>悠悠岁月长河，孕育了底蕴深厚的本土文化与华夏文明。千百年来，山川风物滋养人文生机，岁月时光沉淀文明精华，无数文化瑰宝在历史更迭中代代相传。古朴的传统建筑、精妙的非遗技艺、隽永的诗词文脉、淳朴的民俗风情，都是时光馈赠的珍贵遗产。一砖一瓦镌刻着历史印记，一艺一韵承载着先民智慧，一俗一礼凝聚着人文情怀。这些历经千年淬炼的文化底蕴，不仅是地域发展的历史见证，更是扎根人心、生生不息的精神根基，为当代文化发展提供着源源不断的滋养与力量。</p>
+                </div>
+                <div class="story-visual">
+                    <img src="文化宣传文章及配图方案 (1).jpeg" alt="古风全景人文实景图，融合古建筑、古城街巷、非遗老物件等元素，营造古朴厚重的历史氛围感">
+                    <div class="image-fallback">千年沉淀<br>岁月淬炼的人文根脉</div>
+                </div>
+            </article>
+
+            <article class="story-card" id="fei-yi">
+                <div class="story-copy">
+                    <span class="section-number">02 / CRAFT</span>
+                    <h2>非遗焕彩：匠心坚守的鲜活传承</h2>
+                    <p>非物质文化遗产是文化传承最鲜活的载体，是藏在烟火里的东方浪漫与匠心坚守。从指尖流转的手工技艺，到口耳相传的民间故事；从韵味悠长的传统戏曲，到热闹鲜活的民俗节庆，每一项非遗技艺、每一种民俗文化，都凝聚着代代匠人的坚守与创新。过去，非遗是古人生活的真实写照；如今，非遗不再是束之高阁的展品，而是走出老宅、走进大众、走向时代的鲜活文化。老匠人坚守初心、深耕技艺，年轻一代创新赋能、跨界融合，让传统技艺适配现代审美，让古老非遗在新时代绽放全新光彩。</p>
+                </div>
+                <div class="story-visual">
+                    <img src="文化宣传文章及配图方案 (2).jpeg" alt="非遗技艺实拍图，匠人专注创作的特写镜头，搭配非遗成品细节，凸显手工质感与匠心氛围">
+                    <div class="image-fallback">非遗焕彩<br>匠心坚守的鲜活传承</div>
+                </div>
+            </article>
+
+            <article class="story-card" id="yan-huo">
+                <div class="story-copy">
+                    <span class="section-number">03 / EVERYDAY</span>
+                    <h2>烟火浸润：融入日常的文化温度</h2>
+                    <p>最好的文化传承，从来不是刻意的宣讲，而是润物无声的日常浸润。文化藏在清晨的市井街巷里，藏在节日的仪式感中，藏在邻里的温情相处里，藏在代代相传的家风家训中。传统节日的祈福庆典、市井街巷的特色风物、邻里之间的礼仪谦让、扎根心底的向善初心，都是最朴素、最动人的文化表达。生活化的文化场景更具温度、更有感染力，让每一个人身处其中，都能感知文化魅力、汲取精神力量，让优秀文化真正落地生根、融入人心。</p>
+                </div>
+                <div class="story-visual">
+                    <img src="文化宣传文章及配图方案 (3).jpeg" alt="市井烟火人文场景图，节日民俗活动、街巷生活、邻里互动等温暖写实画面">
+                    <div class="image-fallback">烟火浸润<br>融入日常的文化温度</div>
+                </div>
+            </article>
+
+            <article class="story-card" id="shi-dai">
+                <div class="story-copy">
+                    <span class="section-number">04 / RENEWAL</span>
+                    <h2>时代新生：守正创新的文化活力</h2>
+                    <p>文化的生命力，在于传承，更在于创新。新时代语境下，传统文化不再拘泥于古老的形式，而是紧跟时代步伐，不断解锁新表达、焕发新活力。依托新媒体传播、数字化赋能、文创产品开发，厚重的传统文化被赋予年轻化、时尚化、现代化的表达。古风文创、文化短视频、沉浸式文旅体验、国风潮流艺术，让千年文脉以全新的姿态走进年轻人的世界。守传统文化之根，创时代发展之新，在传承中创新、在创新中传承，让古老文脉与时代同频共振。</p>
+                </div>
+                <div class="story-visual">
+                    <img src="文化宣传文章及配图方案.png" alt="新潮文化融合场景图，文创产品、国风潮流活动、数字化文化展示等新旧融合的创新画面">
+                    <div class="image-fallback">时代新生<br>守正创新的文化活力</div>
+                </div>
+            </article>
+
+            <article class="story-card" id="xin-huo">
+                <div class="story-copy">
+                    <span class="section-number">05 / LEGACY</span>
+                    <h2>薪火赓续：生生不息的精神守望</h2>
+                    <p>文化兴则文脉兴，文脉兴则底蕴浓。优秀文化的传承与弘扬，是一场跨越时空的接力，需要人人参与、久久为功。千年文脉沉淀的是历史底蕴，彰显的是人文气质，滋养的是精神品格。在新时代的发展征程中，我们既要敬畏历史、守护根脉，用心传承每一份文化瑰宝、每一种人文精神；也要拥抱时代、大胆创新，让传统文化适配新时代、滋养新生活。以文化人、以文润城、以文赋能，让千年文脉生生不息、代代赓续，让文化自信扎根人心。</p>
+                </div>
+                <div class="story-visual">
+                    <img src="文化宣传文章及配图方案 (5).png" alt="人群携手传承文化、新时代文旅风貌全景，凸显希望与传承氛围">
+                    <div class="image-fallback">薪火赓续<br>生生不息的精神守望</div>
+                </div>
+            </article>
+        </section>
+
+        <section class="reference" aria-labelledby="reference-title">
+            <h2 id="reference-title">中华文化 · 经典与创造</h2>
+            <p class="reference-intro">从典籍文脉到科技创造，感受中华文明绵延不绝的智慧与力量。</p>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th scope="col">类别</th><th scope="col">代表</th><th scope="col">简介</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>四书</td><td>大学、中庸、论语、孟子</td><td>儒家核心典籍，古代科举必考书目</td></tr>
+                        <tr><td>五经</td><td>诗经、尚书、礼记、周易、春秋</td><td>儒家五部经典，保存上古重要史料</td></tr>
+                        <tr><td>四大发明</td><td>造纸术、印刷术、火药、指南针</td><td>中国古代重要科技成就，影响世界文明</td></tr>
+                        <tr><td>四大名著</td><td>红楼梦、三国演义、水浒传、西游记</td><td>古典长篇小说巅峰之作</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="contact" id="comments" aria-labelledby="comments-title">
+            <div>
+                <span class="section-number">YOUR VOICE</span>
+                <h2 id="comments-title">留下你的文化印记</h2>
+                <label for="message">欢迎分享你熟悉的非遗、民俗或文化记忆</label>
+                <textarea name="msg" id="message" placeholder="写下你的留言……"></textarea>
+            </div>
+            <div>
+                <a class="contact-link" href="mailto:2045502498@qq.com?subject=网站留言">联系我们，发送邮件</a>
+                <p class="contact-note">如果点击无响应，请手动复制邮箱：2045502498@qq.com</p>
+            </div>
+        </section>
+
+        <footer>守护文化根脉 · 让千年文脉生生不息</footer>
+    </main>
+
+    <script>
+        document.querySelectorAll(".story-visual img").forEach((image) => {
+            image.addEventListener("error", () => {
+                image.hidden = true;
+                image.nextElementSibling.style.display = "flex";
+            }, { once: true });
+        });
+
+        const video = document.querySelector("video");
+        video.addEventListener("error", () => {
+            video.hidden = true;
+            document.querySelector("#video-fallback").style.display = "flex";
+        }, { once: true });
+    </script>
+</body>
+</html>
