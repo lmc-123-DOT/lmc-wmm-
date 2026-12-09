@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>作品墙 · 何蒋豪</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232C4A6E'/%3E%3Ccircle cx='16' cy='17' r='7' fill='none' stroke='%23F6F1E8' stroke-width='2'/%3E%3Ccircle cx='13.5' cy='15' r='1.3' fill='%23F6F1E8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+<style>
+.wall{max-width:1000px;margin:0 auto;padding:20px}
+.wall h1{font-size:26px;color:#2C4A6E;margin:10px 0 4px}
+.wall .sub{color:#8b98a8;font-size:14px;margin-bottom:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.item{border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 4px 18px rgba(44,74,110,.08);transition:transform .25s ease,box-shadow .25s ease}
+.item:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(44,74,110,.14)}
+.item img,.item video{width:100%;height:200px;object-fit:cover;display:block;background:#0b0d12}
+.item .cap{padding:10px 12px;font-size:14px;color:#405060;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.item .cap .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .cap .d{font-size:12px;color:#9aa8b8;flex:0 0 auto}
+.empty{color:#8b98a8;text-align:center;padding:60px 0;font-size:15px}
+.more{display:block;text-align:center;margin:36px 0;color:#8b98a8;font-size:13px}
+</style>
+</head>
+<body>
+
+<header class="site-head" id="top">
+  <div class="head-inner">
+    <a class="brand" href="index.html" aria-label="回到首页">
+      <span class="brand-mark" aria-hidden="true">何</span>
+      <span class="brand-text"><strong>何蒋豪</strong><span>Portfolio · 2026</span></span>
+    </a>
+    <div class="head-right">
+      <nav class="nav">
+        <a href="index.html">首页</a>
+        <a href="关于我.html">关于我</a>
+        <a href="联系方式.html">联系方式</a>
+        <a href="留言板.html">留言板</a>
+        <a href="作品.html" aria-current="page">作品墙</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main class="wall">
+  <h1>作品墙</h1>
+  <p class="sub">图片和视频会实时出现在这里 —— 都是由我自己上传的。</p>
+  <div class="grid" id="grid"><div class="empty">加载中…</div></div>
+  <div class="more" id="more"></div>
+</main>
+
+<script>
+const LIST = 'works/uploads/list.json';
+
+function fmtDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+async function main() {
+  const grid = document.getElementById('grid');
+  try {
+    const r = await fetch(LIST + '?t=' + Date.now());
+    if (!r.ok) { grid.innerHTML = '<div class="empty">还没有作品</div>'; return; }
+    const items = await r.json();
+    if (!Array.isArray(items) || !items.length) {
+      grid.innerHTML = '<div class="empty">还没有作品</div>';
+      return;
+    }
+    grid.innerHTML = '';
+    items.slice().reverse().forEach(it => {
+      const el = document.createElement('div');
+      el.className = 'item';
+      const url = it.path + '?t=' + encodeURIComponent(it.time || '');
+      const media = (it.type || '').startsWith('video')
+        ? `<video src="${url}" controls preload="metadata"></video>`
+        : `<img src="${url}" alt="${(it.title||'').replace(/"/g,'&quot;')}" loading="lazy">`;
+      el.innerHTML = `${media}<div class="cap"><span class="t">${it.title || ''}</span><span class="d">${fmtDate(it.time)}</span></div>`;
+      grid.appendChild(el);
+    });
+    document.getElementById('more').textContent = '共 ' + items.length + ' 个作品';
+  } catch (e) {
+    grid.innerHTML = '<div class="empty">加载失败：' + e.message + '</div>';
+  }
+}
+main();
+</script>
+</body>
+</html>
